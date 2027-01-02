@@ -128,7 +128,8 @@ docker run --rm -v "$work:/work" -v "$repo:/repo:ro" -w /work/source "quay.io/py
   readelf -d /work/venv/lib/python3.14/site-packages/PIL/_imaging*.so | grep -F "libtiff.so.6"
   test -s /work/venv/lib/libtiff.so.6
   cp -a /work/pillow-avif-overlay/. /work/venv/lib/python3.14/site-packages/
-  LD_LIBRARY_PATH=/work/venv/lib /work/venv/bin/python /work/source/app/doctor/dependencies.py --full
+  LD_LIBRARY_PATH=/work/venv/lib /work/venv/bin/python -X faulthandler -c "from importlib import import_module; modules=(\"numpy\", \"PIL._imaging\", \"PIL._avif\", \"greenlet._greenlet\", \"tiktoken\", \"moviepilot_rust\"); [(print(\"FINAL_IMPORT\", name, flush=True), import_module(name)) for name in modules]"
+  LD_LIBRARY_PATH=/work/venv/lib /work/venv/bin/python -X faulthandler /work/source/app/doctor/dependencies.py --full
   LD_LIBRARY_PATH=/work/venv/lib /work/venv/bin/python -c "import io; from PIL import Image, _avif; b=io.BytesIO(); Image.new(\"RGB\", (16,16)).save(b, format=\"AVIF\"); b.seek(0); im=Image.open(b); im.load(); assert im.size==(16,16); print(\"Final Pillow AVIF encode/decode OK\")"
 '
 else
