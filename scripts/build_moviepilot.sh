@@ -92,6 +92,7 @@ docker run --rm -v "$work:/work" -v "$repo:/repo:ro" -w /work/source "quay.io/py
   UV_PROJECT_ENVIRONMENT=/work/venv /opt/python/cp314-cp314/bin/python -m uv sync \
     --locked --no-default-groups --group runtime-standard --no-install-project \
     --no-install-package psycopg2-binary
+  bash /repo/scripts/build_pillow_avif.sh
   mkdir -p /tmp/psycopg-source /tmp/psycopg-wheel /tmp/psycopg-repaired /tmp/postgresql-source
   curl -fsSL https://ftp.postgresql.org/pub/source/v13.22/postgresql-13.22.tar.bz2 \
     | tar -xj -C /tmp/postgresql-source --strip-components=1
@@ -126,6 +127,9 @@ docker run --rm -v "$work:/work" -v "$repo:/repo:ro" -w /work/source "quay.io/py
   strings /work/venv/lib/libstdc++.so.6 | grep -Fx CXXABI_1.3.9
   readelf -d /work/venv/lib/python3.14/site-packages/PIL/_imaging*.so | grep -F "libtiff.so.6"
   test -s /work/venv/lib/libtiff.so.6
+  cp -a /work/pillow-avif-overlay/. /work/venv/lib/python3.14/site-packages/
+  LD_LIBRARY_PATH=/work/venv/lib /work/venv/bin/python /work/source/app/doctor/dependencies.py --full
+  LD_LIBRARY_PATH=/work/venv/lib /work/venv/bin/python -c "import io; from PIL import Image, _avif; b=io.BytesIO(); Image.new(\"RGB\", (16,16)).save(b, format=\"AVIF\"); b.seek(0); im=Image.open(b); im.load(); assert im.size==(16,16); print(\"Final Pillow AVIF encode/decode OK\")"
 '
 else
 docker run --rm -v "$work:/work" -w /work/source "quay.io/pypa/manylinux_2_28_${resource_arch}:latest" bash -euxc '
