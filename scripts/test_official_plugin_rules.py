@@ -6,6 +6,22 @@ from official_plugin_rules import copy_plugins, rules
 
 
 class OfficialRulesTests(unittest.TestCase):
+    def test_native_vendor_archives(self):
+        for arch, native, other in [('armv8', 'arm64', 'x64'), ('x86_64', 'x64', 'arm64')]:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                source, dest = root/'source', root/'dest'
+                vendor = source/'plugins.v3/lunatvsource/vendor/n_m3u8dl_re'
+                vendor.mkdir(parents=True)
+                for name in [f'N_m3u8DL-RE_1_linux-{native}_release.tar.gz', f'N_m3u8DL-RE_1_linux-{other}_release.tar.gz', f'N_m3u8DL-RE_2_linux-{other}_release.tar.gz', 'LICENSE']:
+                    (vendor/name).write_text('fixture')
+                copy_plugins(source, dest, 'plugins.v3', '-', arch)
+                result = dest/'lunatvsource/vendor/n_m3u8dl_re'
+                self.assertTrue((result/f'N_m3u8DL-RE_1_linux-{native}_release.tar.gz').exists())
+                self.assertFalse((result/f'N_m3u8DL-RE_1_linux-{other}_release.tar.gz').exists())
+                self.assertTrue((result/f'N_m3u8DL-RE_2_linux-{other}_release.tar.gz').exists())
+                self.assertTrue((result/'LICENSE').exists())
+
     def test_versions_and_unknown_changes(self):
         template = '''FROM prepare_payload AS prepare_plugins
 ARG MOVIEPILOT_PLUGINS_REF="main"

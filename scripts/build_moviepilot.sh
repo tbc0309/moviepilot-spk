@@ -72,7 +72,7 @@ curl -fsSL "https://codeload.github.com/jxxghp/MoviePilot-Plugins/tar.gz/${plugi
 mkdir "$work/plugins"; tar -xzf "$work/plugins.tgz" -C "$work/plugins" --strip-components=1
 mkdir -p "$payload/moviepilot/app/plugins"
 python3 "$repo/scripts/official_plugin_rules.py" "$work/source/docker/Dockerfile" \
-  --source "$work/plugins" --destination "$payload/moviepilot/app/plugins"
+  --source "$work/plugins" --destination "$payload/moviepilot/app/plugins" --arch "$arch"
 find "$payload/moviepilot/app/plugins" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' \
   | LC_ALL=C sort > "$payload/moviepilot/app/plugins/.spk-bundled-plugins"
 
