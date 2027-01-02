@@ -2,6 +2,7 @@
 # 在 DSM7.1 的旧 glibc 容器内编译 AVIF 扩展，保持 Pillow 与上游锁定版本一致。
 set -euo pipefail
 python=/opt/python/cp314-cp314/bin/python
+export PATH="$(dirname "$python"):$PATH"
 version="$(/work/venv/bin/python -c 'from importlib.metadata import version; print(version("pillow"))')"
 work=/work/pillow-avif-build
 mkdir -p "$work/source" "$work/wheels" "$work/repaired" /work/pillow-avif-overlay
